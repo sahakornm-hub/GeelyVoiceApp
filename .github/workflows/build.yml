@@ -17,23 +17,17 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Gradle 8.5
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.5'
-
       - name: Locate and Build APK
         run: |
           if [ -f "settings.gradle" ]; then
             echo "Found settings.gradle in root"
             gradle assembleDebug --no-daemon
           elif [ -f "GeelyVoiceApp/settings.gradle" ]; then
-            echo "Found settings.gradle in GeelyVoiceApp subfolder"
+            echo "Found settings.gradle in subfolder"
             cd GeelyVoiceApp
             gradle assembleDebug --no-daemon
           else
-            echo "Searching for settings.gradle..."
-            FOUND_DIR=$(find . -name "settings.gradle" -exec dirname {} \;)
+            FOUND_DIR=$(find . -name "settings.gradle" -exec dirname {} \; | head -n 1)
             if [ -n "$FOUND_DIR" ]; then
               cd "$FOUND_DIR"
               gradle assembleDebug --no-daemon
